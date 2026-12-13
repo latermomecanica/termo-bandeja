@@ -29,9 +29,20 @@ async function cargar() {
     pagina = pags.data.find(p => p.instagram_business_account);
     if (!pagina) throw {message: 'No hay una página con Instagram conectado.'};
     igId = pagina.instagram_business_account.id;
-    const convs = await api(`/${pagina.id}/conversations`, {platform: 'instagram', access_token: pagina.access_token,
-      fields: 'participants,updated_time,messages.limit(10){message,from,created_time}', limit: 15});
-    $('estado').textContent = '@' + pagina.instagram_business_account.username + ' · ' + convs.data.length + ' conversaciones';
+    const usuario = '@' + pagina.instagram_business_account.username;
+    let convs;
+    try {
+      convs = await api(`/${pagina.id}/conversations`, {platform: 'instagram', access_token: pagina.access_token,
+        fields: 'participants,updated_time', limit: 5});
+    } catch (e) {
+      $('estado').textContent = usuario + ' · conectado. Meta todavía no muestra conversaciones (' + e.message + ').';
+      $('bandeja').innerHTML = ''; return;
+    }
+    for (const c of convs.data) {
+      try { c.messages = (await api(`/${c.id}`, {access_token: pagina.access_token,
+        fields: 'messages.limit(10){message,from,created_time}'})).messages; } catch (e) {}
+    }
+    $('estado').textContent = usuario + ' · ' + convs.data.length + ' conversaciones';
     $('bandeja').innerHTML = convs.data.map(dibujar).join('') || '<p>No hay conversaciones.</p>';
   } catch (e) { $('estado').textContent = 'Error: ' + e.message; }
 }
