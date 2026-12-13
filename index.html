@@ -32,7 +32,7 @@ async function cargar() {
     const usuario = '@' + pagina.instagram_business_account.username;
     let convs;
     try {
-      convs = await api(`/${pagina.id}/conversations`, {platform: 'instagram', access_token: pagina.access_token,
+      convs = await api(`/${igId}/conversations`, {platform: 'instagram', access_token: pagina.access_token,
         fields: 'participants,updated_time', limit: 5});
     } catch (e) {
       $('estado').textContent = usuario + ' · conectado. Meta todavía no muestra conversaciones (' + e.message + ').';
